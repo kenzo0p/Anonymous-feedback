@@ -40,13 +40,15 @@ export async function GET(request: Request) {
     if (q) {
       filter.content = { $regex: escapeRegex(q), $options: "i" };
     }
-    const [messages, total] = await Promise.all([
+    const [messages, total, unread] = await Promise.all([
       MessageModel.find(filter)
+        .select("-senderIpHash") // never expose the sender hash to the client
         .sort({ createdAt: sortDir })
         .skip((page - 1) * limit)
         .limit(limit)
         .lean(),
       MessageModel.countDocuments(filter),
+      MessageModel.countDocuments({ recipient: _user._id, read: false }),
     ]);
 
     return Response.json(
@@ -54,6 +56,7 @@ export async function GET(request: Request) {
         success: true,
         messages,
         total,
+        unread,
         page,
         hasMore: page * limit < total,
       },

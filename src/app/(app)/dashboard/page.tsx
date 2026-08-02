@@ -23,6 +23,8 @@ const PAGE_SIZE = 20;
 function UserDashboard() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [total, setTotal] = useState(0);
+  const [unread, setUnread] = useState(0);
+  const [markingRead, setMarkingRead] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -92,6 +94,7 @@ function UserDashboard() {
         const incoming = response.data.messages || [];
         setMessages((prev) => (append ? [...prev, ...incoming] : incoming));
         setTotal(response.data.total ?? incoming.length);
+        setUnread(response.data.unread ?? 0);
         setHasMore(Boolean(response.data.hasMore));
         setPage(pageToLoad);
       } catch (error) {
@@ -115,6 +118,23 @@ function UserDashboard() {
     bumpStats();
     toast({ title: 'Refreshed', description: 'Showing your latest messages.' });
   }, [loadPage, toast, bumpStats]);
+
+  const markAllRead = async () => {
+    setMarkingRead(true);
+    try {
+      await axios.post<ApiResponse>('/api/mark-read');
+      setUnread(0);
+      setMessages((prev) => prev.map((m) => ({ ...m, read: true }) as Message));
+    } catch {
+      toast({
+        title: 'Error',
+        description: 'Failed to mark messages as read.',
+        variant: 'destructive',
+      });
+    } finally {
+      setMarkingRead(false);
+    }
+  };
 
   // Fetch the accept-messages setting once when the session is ready.
   useEffect(() => {
@@ -219,8 +239,23 @@ function UserDashboard() {
           <span className="font-mono text-sm text-muted-foreground">
             {total}
           </span>
+          {unread > 0 && (
+            <span className="rounded-full bg-brand px-2 py-0.5 font-mono text-xs font-medium text-brand-foreground">
+              {unread} new
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2">
+          {unread > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={markAllRead}
+              disabled={markingRead}
+            >
+              Mark all read
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"

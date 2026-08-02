@@ -119,12 +119,18 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="mt-auto">
+      <footer className="mt-auto border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-10 sm:flex-row sm:px-6">
           <Logo />
-          <p className="font-mono text-xs text-muted-foreground">
-            © {new Date().getFullYear()} Whistr. All rights reserved.
-          </p>
+          <div className="flex items-center gap-5 font-mono text-xs text-muted-foreground">
+            <Link href="/privacy" className="transition-colors hover:text-foreground">
+              Privacy
+            </Link>
+            <Link href="/terms" className="transition-colors hover:text-foreground">
+              Terms
+            </Link>
+            <span>© {new Date().getFullYear()} Whistr</span>
+          </div>
         </div>
       </footer>
     </>

@@ -4,6 +4,8 @@ export interface Message extends Document {
   recipient: mongoose.Types.ObjectId;
   content: string;
   senderIpHash?: string;
+  note?: string;
+  read: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +27,16 @@ const messageSchema: Schema<Message> = new Schema(
     // us storing the raw IP. Never returned to the client.
     senderIpHash: {
       type: String,
+    },
+    // A private note the recipient can attach to a message.
+    note: {
+      type: String,
+      maxlength: 500,
+      trim: true,
+    },
+    read: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

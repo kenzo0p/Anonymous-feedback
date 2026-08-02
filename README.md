@@ -32,6 +32,8 @@ Senders who need a nudge can generate AI-suggested prompts to break the ice.
 - 🎛️ **Inbox controls** — toggle message acceptance on/off from the dashboard
 - 📥 **Paginated inbox** — messages live in their own indexed collection with "load more"
 - 🔎 **Search & sort** — filter your inbox by content and order newest/oldest first
+- 🟦 **Read state** — unread badge + "mark all read"
+- 🗒️ **Private notes** — annotate any message; only you can see the note
 - 📊 **Overview** — message stats (total, last 7 days, today) with a 14-day trend chart
 - ⬇️ **Export** — download your inbox as CSV (or JSON)
 - 📧 **Email digest** — optional periodic email summarizing new messages (opt-out in settings)
@@ -162,6 +164,8 @@ scripts/                      # Seed + migration helpers
 | `POST` | `/api/send-message` | Send an anonymous message (public; content-filtered) |
 | `POST` | `/api/block-sender` | Block a sender and purge their messages |
 | `GET`  | `/api/get-messages` | Fetch the signed-in user's messages (`?page`, `?limit`, `?q`, `?sort`) |
+| `POST` | `/api/message-note` | Save a private note on a message (owner-scoped) |
+| `POST` | `/api/mark-read` | Mark all messages read |
 | `GET`  | `/api/stats` | Inbox stats + 14-day daily series |
 | `GET`  | `/api/export` | Download messages (`?format=csv\|json`) |
 | `GET` / `POST` | `/api/update-digest` | Read / toggle the email-digest preference |

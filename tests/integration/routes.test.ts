@@ -40,6 +40,8 @@ import { GET as exportMessages } from "@/app/api/export/route";
 import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import { GET as sendDigests } from "@/app/api/cron/send-digests/route";
 import { sendDigestEmail } from "@/helpers/sendDigestEmail";
+import { POST as saveNote } from "@/app/api/message-note/route";
+import { POST as markRead } from "@/app/api/mark-read/route";
 
 type SignInArg = Parameters<
   NonNullable<NonNullable<typeof authOptions.callbacks>["signIn"]>
@@ -383,6 +385,58 @@ describe.skipIf(!uri)("API routes (integration)", () => {
     expect(parsed).toHaveLength(2);
     expect(parsed[0]).toHaveProperty("content");
     expect(parsed[0]).toHaveProperty("receivedAt");
+  });
+
+  // --- notes -----------------------------------------------------------------
+  it("message-note is owner-scoped and trims the note", async () => {
+    const owner = await makeUser();
+    const other = await makeUser();
+    const msg = await MessageModel.create({
+      recipient: owner._id,
+      content: "annotate me",
+    });
+
+    asSession(other);
+    const denied = await saveNote(
+      postReq({ messageId: String(msg._id), note: "sneaky" })
+    );
+    expect(denied.status).toBe(404);
+
+    asSession(owner);
+    const ok = await saveNote(
+      postReq({ messageId: String(msg._id), note: "  remember this  " })
+    );
+    expect(ok.status).toBe(200);
+    expect((await MessageModel.findById(msg._id))!.note).toBe("remember this");
+  });
+
+  // --- read state ------------------------------------------------------------
+  it("mark-read clears unread; get-messages reports unread and hides sender hash", async () => {
+    const user = await makeUser();
+    await MessageModel.insertMany([
+      { recipient: user._id, content: "a", read: false, senderIpHash: "h" },
+      { recipient: user._id, content: "b", read: false },
+    ]);
+    asSession(user);
+
+    const before = await getMessages(
+      new Request("http://localhost/api/get-messages")
+    );
+    const beforeBody = await before.json();
+    expect(beforeBody.unread).toBe(2);
+    expect(
+      beforeBody.messages.every(
+        (m: { senderIpHash?: string }) => m.senderIpHash === undefined
+      )
+    ).toBe(true);
+
+    const mr = await markRead();
+    expect((await mr.json()).updated).toBe(2);
+
+    const after = await getMessages(
+      new Request("http://localhost/api/get-messages")
+    );
+    expect((await after.json()).unread).toBe(0);
   });
 
   // --- digest cron -----------------------------------------------------------

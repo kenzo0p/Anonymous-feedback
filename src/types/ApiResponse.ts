@@ -6,6 +6,7 @@ export interface ApiResponse {
     isAcceptingMessages?:boolean;
     messages?:Array<Message>;
     total?:number;
+    unread?:number;
     page?:number;
     hasMore?:boolean;
 }

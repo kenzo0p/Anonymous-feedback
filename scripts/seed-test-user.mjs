@@ -44,6 +44,7 @@ const docs = Array.from({ length: 25 }, (_, i) => {
     content: `Test message #${25 - i} — anonymous feedback sample number ${25 - i}.`,
     // Two distinct fake senders so the block-and-purge flow is demonstrable.
     senderIpHash: i % 2 === 0 ? "seed-sender-a" : "seed-sender-b",
+    read: false,
     createdAt: when,
     updatedAt: when,
   };

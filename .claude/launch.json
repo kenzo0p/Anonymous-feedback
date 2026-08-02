@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "ideaforge-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/ombhor/Developer/ideaforge", "run", "dev", "--", "-p", "3005"],
+      "port": 3005
     }
   ]
 }
