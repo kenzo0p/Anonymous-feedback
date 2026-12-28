@@ -1,4 +1,8 @@
+import { randomBytes } from "crypto";
 import { assertLocalDb } from "../scripts/assert-local-db.mjs";
+
+// A throwaway key for each run, so no secret is needed in the repo.
+process.env.SURVEY_KEY_SECRET = randomBytes(32).toString("base64");
 
 // The integration tests write and bulk-update data, so never let them reach a
 // real database.

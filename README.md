@@ -60,7 +60,7 @@ the ice.
 
 ### Prerequisites
 
-- **Node.js** 20.19+ (required by Mongoose 9)
+- **Node.js** 24+ (required by the blind signature library)
 - A **MongoDB** connection string (local `mongod`, Docker, or MongoDB Atlas)
 - A **Resend** API key (for verification emails)
 - An **OpenAI** API key (for message suggestions)
@@ -87,6 +87,11 @@ NEXTAUTH_URL=http://localhost:3000
 # in production the server refuses to start if both are missing.
 # Changing it later makes existing sender blocks stop matching.
 IP_HASH_SALT=replace-with-another-long-random-string
+
+# Encrypts each survey's private signing key. Must be 32 random bytes in base64
+# (openssl rand -base64 32). Production refuses to start without it. If you
+# lose or change it, open surveys can no longer accept new participants.
+SURVEY_KEY_SECRET=
 
 # Email (Resend)
 RESEND_API_KEY=your-resend-api-key

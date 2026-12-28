@@ -10,6 +10,11 @@ export interface SurveyQuestion {
 
 export interface SurveyParticipant {
   email: string; // always lowercase
+  /**
+   * Hash of the blinded token we signed for this person. It shows that they
+   * got a token, but cannot be matched to a response.
+   */
+  issuedFor?: string;
 }
 
 export interface Survey extends Document {
@@ -19,6 +24,8 @@ export interface Survey extends Document {
   closesAt: Date;
   status: SurveyStatus;
   participants: SurveyParticipant[];
+  publicKey?: string; // both keys are created when the survey opens
+  encryptedPrivateKey?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,8 +52,15 @@ const surveySchema: Schema<Survey> = new Schema(
       required: true,
     },
     participants: [
-      { _id: false, email: { type: String, required: true } },
+      {
+        _id: false,
+        email: { type: String, required: true },
+        issuedFor: { type: String },
+      },
     ],
+    publicKey: { type: String },
+    // Left out of every query unless asked for by name.
+    encryptedPrivateKey: { type: String, select: false },
   },
   { timestamps: true }
 );

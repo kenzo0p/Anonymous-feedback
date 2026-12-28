@@ -4,6 +4,7 @@ import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/model/User.model";
 import MessageModel from "@/model/Message.model";
 import SurveyModel from "@/model/Survey.model";
+import SurveyResponseModel from "@/model/SurveyResponse.model";
 import bcrypt from "bcryptjs";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
@@ -49,7 +50,9 @@ export async function DELETE(request: Request) {
     }
 
     await MessageModel.deleteMany({ recipient: user._id });
+    const surveys = await SurveyModel.distinct("_id", { owner: user._id });
     await SurveyModel.deleteMany({ owner: user._id });
+    await SurveyResponseModel.deleteMany({ survey: { $in: surveys } });
     await UserModel.deleteOne({ _id: user._id });
 
     return Response.json(

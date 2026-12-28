@@ -52,6 +52,11 @@ export default function PrivacyPage() {
           <p>
             <strong className="text-foreground">Surveys</strong> — the title,
             questions and list of invited email addresses a survey owner enters.
+            We record which invited people started a survey, but answers are
+            saved without a name, email, IP address or time. Because we
+            can&apos;t tell whose answers are whose, we can&apos;t find or delete one
+            person&apos;s response. They are deleted when the survey owner deletes
+            their account.
           </p>
           <p>
             <strong className="text-foreground">Sender signals</strong> — a

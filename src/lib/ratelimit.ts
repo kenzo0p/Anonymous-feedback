@@ -1,5 +1,6 @@
 import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { createHmac, randomBytes } from "crypto";
 
 export type RateLimitResult = {
   success: boolean;
@@ -102,6 +103,13 @@ export const ratelimit = {
   suggest: makeLimiter(5, "1 m", "rl:suggest"),
   /** Survey changes (create, edit, open, close), keyed by user id. */
   surveyWrite: makeLimiter(30, "1 m", "rl:survey"),
+  /** Requests to sign a survey token, keyed by user id. */
+  surveySign: makeLimiter(10, "1 m", "rl:sign"),
+  /**
+   * Anonymous survey responses, keyed by shortLivedKey(ip). Generous, because
+   * a whole classroom can share one IP address.
+   */
+  surveySubmit: makeLimiter(60, "1 m", "rl:respond"),
   /** Live username-availability checks, keyed by IP. */
   usernameCheck: makeLimiter(20, "1 m", "rl:uname"),
   /** Password-reset requests (email sending), keyed by IP + email. */
@@ -114,6 +122,19 @@ export const ratelimit = {
   /** Authenticated account changes, keyed by user id. */
   account: makeLimiter(10, "1 m", "rl:acct"),
 };
+
+/**
+ * Hide an IP address before using it as a rate-limit key. The key changes every
+ * 10 minutes and the limiter forgets it soon after. It is never saved with a
+ * response.
+ */
+export function shortLivedKey(ip: string, now = Date.now()): string {
+  const period = Math.floor(now / 600_000);
+  return createHmac("sha256", process.env.NEXTAUTH_SECRET || fallbackKey)
+    .update(`${period}:${ip}`)
+    .digest("base64url");
+}
+const fallbackKey = randomBytes(32);
 
 /** Best-effort client IP from proxy headers. */
 export function getClientIp(request: Request): string {
