@@ -4,6 +4,8 @@ import dbConnect from "@/lib/dbConnect";
 import MessageModel from "@/model/Message.model";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
+import { parseBody } from "@/lib/parseBody";
+import { messageNoteSchema } from "@/schemas/messageActionSchemas";
 
 const MAX_NOTE_LENGTH = 500;
 
@@ -20,10 +22,13 @@ export async function POST(request: Request) {
   const { success, reset } = await ratelimit.account.limit(_user._id);
   if (!success) return tooManyRequests(reset);
 
+  const { data, error: invalid } = await parseBody(request, messageNoteSchema);
+  if (invalid) return invalid;
+  const { messageId, note } = data;
+
   await dbConnect();
   try {
-    const { messageId, note } = await request.json();
-    const trimmed = String(note ?? "").slice(0, MAX_NOTE_LENGTH).trim();
+    const trimmed = (note ?? "").slice(0, MAX_NOTE_LENGTH).trim();
 
     // Scope to the owner so a user can only annotate their own messages.
     const result = await MessageModel.updateOne(

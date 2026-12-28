@@ -68,7 +68,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
           )}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          They&apos;ll never know it was you.
+          Your name isn&apos;t attached or shown to them.
         </p>
       </div>
 

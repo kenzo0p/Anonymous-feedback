@@ -17,18 +17,19 @@
 Whistr gives every user a personal public link. Anyone can visit it and send an
 anonymous message — no account required. Recipients read, manage, and delete
 their messages from a private dashboard, and can pause their inbox at any time.
-Senders who need a nudge can generate AI-suggested prompts to break the ice.
+Signed-in senders who need a nudge can generate AI-suggested prompts to break
+the ice.
 
 ## Features
 
 - 🔗 **Personal share link** — `/u/your-username` for collecting anonymous messages
-- 🕵️ **True anonymity** — senders need no account and are never identified
+- 🕵️ **No account needed to send** — the recipient never sees who sent a message. Inbox messages do store a salted hash of the sender's IP (for blocking), so this is pseudonymous, not fully anonymous
 - 🔐 **Credentials auth** — email/username + password via NextAuth (JWT sessions)
 - ✉️ **Email verification & password reset** — 6-digit codes delivered with Resend + React Email
 - ⚙️ **Account settings** — change username (live session refresh), change password, delete account
 - 💬 **Custom prompt** — a personalized, SSR headline on your public page (e.g. "Ask me anything about my talk")
 - 📱 **QR code & sharing** — a downloadable QR for your link plus native Web Share on the dashboard
-- 🛡️ **Abuse protection** — rate limiting, a verify-code attempt cap, a content filter, and block-a-sender (even though senders are anonymous)
+- 🛡️ **Abuse protection** — rate limiting, a verify-code attempt cap, a content filter, and block-a-sender (matched by a salted IP hash)
 - 🎛️ **Inbox controls** — toggle message acceptance on/off from the dashboard
 - 📥 **Paginated inbox** — messages live in their own indexed collection with "load more"
 - 🔎 **Search & sort** — filter your inbox by content and order newest/oldest first
@@ -37,9 +38,9 @@ Senders who need a nudge can generate AI-suggested prompts to break the ice.
 - 📊 **Overview** — message stats (total, last 7 days, today) with a 14-day trend chart
 - ⬇️ **Export** — download your inbox as CSV (or JSON)
 - 📧 **Email digest** — optional periodic email summarizing new messages (opt-out in settings)
-- ✨ **AI prompt suggestions** — streamed message ideas to help senders get started
+- ✨ **AI prompt suggestions** — streamed message ideas for signed-in senders (rate limited per user)
 - 🌗 **Light & dark themes** — an editorial, minimal-mono design system with a flicker-free theme toggle
-- ✅ **Type-safe & validated** — end-to-end TypeScript with Zod schemas on every form and route
+- ✅ **Type-safe & validated** — TypeScript throughout, with Zod schemas on forms and on request bodies used in database queries
 
 ## Tech stack
 
@@ -59,7 +60,7 @@ Senders who need a nudge can generate AI-suggested prompts to break the ice.
 
 ### Prerequisites
 
-- **Node.js** 18.18+ (20+ recommended)
+- **Node.js** 20.19+ (required by Mongoose 9)
 - A **MongoDB** connection string (local `mongod`, Docker, or MongoDB Atlas)
 - A **Resend** API key (for verification emails)
 - An **OpenAI** API key (for message suggestions)
@@ -81,6 +82,11 @@ MONGODB_URI=mongodb://127.0.0.1:27017/whistr
 # NextAuth
 NEXTAUTH_SECRET=replace-with-a-long-random-string
 NEXTAUTH_URL=http://localhost:3000
+
+# Secret mixed into stored sender-IP hashes. Falls back to NEXTAUTH_SECRET;
+# in production the server refuses to start if both are missing.
+# Changing it later makes existing sender blocks stop matching.
+IP_HASH_SALT=replace-with-another-long-random-string
 
 # Email (Resend)
 RESEND_API_KEY=your-resend-api-key
@@ -176,7 +182,7 @@ scripts/                      # Seed + migration helpers
 | `POST` | `/api/update-username` | Change username (uniqueness-checked) |
 | `GET` / `POST` | `/api/update-prompt` | Read / set the public-page prompt |
 | `DELETE` | `/api/delete-account` | Delete account + all messages (password-confirmed) |
-| `POST` | `/api/suggest-messages` | Stream AI-generated message prompts |
+| `POST` | `/api/suggest-messages` | Stream AI-generated message prompts (signed-in, rate limited) |
 | `*` | `/api/auth/[...nextauth]` | NextAuth handlers |
 
 ## Testing & CI
@@ -184,7 +190,8 @@ scripts/                      # Seed + migration helpers
 Unit tests (Zod schemas, the rate limiter, moderation, utilities) run anywhere
 with `npm test`. Integration tests — model behavior and the actual API route
 handlers (moderation, verify-code cap, ownership scoping, pagination, password
-reset) — activate automatically when `MONGODB_URI` is set, and skip otherwise.
+reset, operator injection) — activate automatically when `MONGODB_URI` is set, and skip otherwise.
+They refuse any database that is not on localhost with "test" in its name.
 Every push and pull request runs [CI](.github/workflows/ci.yml) — lint, type
 check, tests (against a MongoDB service), and a production build.
 
@@ -202,8 +209,12 @@ check, tests (against a MongoDB service), and a production build.
 - **Moderation** — incoming messages pass a content blocklist
   (`src/lib/moderation.ts`, extendable via `BLOCKED_WORDS`). Recipients can
   block a sender by a salted IP hash (`src/lib/hashIp.ts`) — future messages are
-  silently dropped and the sender's existing messages are purged. Raw sender IPs
-  are never stored.
+  silently dropped and the sender's existing messages are purged. Message
+  records never contain the raw IP, but the hash is not anonymous: anyone with
+  the secret salt could hash every IPv4 address and find a match. The rate
+  limiter also holds raw IPs in its keys (Redis or memory) for its short window.
+- **Input validation** — request bodies used in queries pass a Zod schema first
+  (`src/lib/parseBody.ts`), so operator objects like `{"$ne": null}` get a 400.
 
 ## Design
 

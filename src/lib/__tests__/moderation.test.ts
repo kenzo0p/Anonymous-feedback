@@ -28,7 +28,7 @@ describe("getBlocklist (env extension)", () => {
 });
 
 describe("hashIp", () => {
-  it("is deterministic and non-reversible-looking", () => {
+  it("is deterministic and does not contain the raw IP", () => {
     const a = hashIp("203.0.113.5");
     const b = hashIp("203.0.113.5");
     expect(a).toBe(b);

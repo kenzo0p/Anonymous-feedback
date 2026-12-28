@@ -3,14 +3,20 @@ import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/model/User.model";
 import bcrypt from "bcryptjs";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
+import { parseBody } from "@/lib/parseBody";
+import { generateCode } from "@/lib/generateCode";
+import { signUpSchema } from "@/schemas/signUpSchema";
 
 export async function POST(request: Request) {
   const { success, reset } = await ratelimit.signup.limit(getClientIp(request));
   if (!success) return tooManyRequests(reset);
 
+  const { data, error: invalid } = await parseBody(request, signUpSchema);
+  if (invalid) return invalid;
+  const { username, email, password } = data;
+
   await dbConnect();
   try {
-    const { username, email, password } = await request.json();
     const existingUserVerifiedByUsername = await UserModel.findOne({
       username,
       isVerified: true,
@@ -25,7 +31,7 @@ export async function POST(request: Request) {
       );
     }
     const existingUserByEmail = await UserModel.findOne({ email });
-    const verifyCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verifyCode = generateCode();
     if (existingUserByEmail) {
       if (existingUserByEmail.isVerified) {
         return Response.json(

@@ -2,6 +2,7 @@ import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/model/User.model";
 import { sendResetPasswordEmail } from "@/helpers/sendResetPasswordEmail";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
+import { generateCode } from "@/lib/generateCode";
 
 // Generic response so we never reveal whether an email is registered.
 const GENERIC = {
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     const user = await UserModel.findOne({ email: normalizedEmail });
     // Only send to verified accounts; always return the generic response.
     if (user && user.isVerified) {
-      const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+      const resetCode = generateCode();
       user.resetPasswordCode = resetCode;
       user.resetPasswordCodeExpiry = new Date(Date.now() + 15 * 60 * 1000);
       user.resetPasswordAttempts = 0;

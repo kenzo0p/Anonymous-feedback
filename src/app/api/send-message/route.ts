@@ -4,17 +4,22 @@ import dbConnect from "@/lib/dbConnect";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
 import { containsBlockedContent } from "@/lib/moderation";
 import { hashIp } from "@/lib/hashIp";
+import { parseBody } from "@/lib/parseBody";
+import { sendMessageSchema } from "@/schemas/sendMessageSchema";
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   const { success, reset } = await ratelimit.sendMessage.limit(ip);
   if (!success) return tooManyRequests(reset);
 
+  const { data, error: invalid } = await parseBody(request, sendMessageSchema);
+  if (invalid) return invalid;
+  const { username, content } = data;
+
   await dbConnect();
-  const { username, content } = await request.json();
   try {
     // Content filter — reject obvious spam / blocked terms.
-    if (typeof content === "string" && containsBlockedContent(content)) {
+    if (containsBlockedContent(content)) {
       return Response.json(
         {
           success: false,

@@ -102,7 +102,7 @@ describe.skipIf(!uri)("API routes (integration)", () => {
   it("sign-up creates an unverified user", async () => {
     const email = `${uniq()}@rt.test`;
     const res = await signUp(
-      postReq({ username: `nu_${uniq()}`, email, password: "password123" })
+      postReq({ username: `nu${uniq().replace("_", "")}`, email, password: "password123" })
     );
     expect(res.status).toBe(201);
     const user = await UserModel.findOne({ email });

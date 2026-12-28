@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { Loader2, Send, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCompletion } from 'ai/react';
+import { useSession } from 'next-auth/react';
 import {
   Form,
   FormControl,
@@ -29,6 +30,8 @@ const initialMessageString =
   "What's your favorite movie?||Do you have any pets?||What's your dream job?";
 
 export default function SendMessageForm({ username }: { username: string }) {
+  // AI suggestions need an account; signed-out senders keep the built-in ones.
+  const { status } = useSession();
   const {
     complete,
     completion,
@@ -137,20 +140,22 @@ export default function SendMessageForm({ username }: { username: string }) {
       <div className="mt-10">
         <div className="mb-4 flex items-center justify-between">
           <span className="eyebrow">Need inspiration?</span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={fetchSuggestedMessages}
-            disabled={isSuggestLoading}
-            className="gap-2"
-          >
-            {isSuggestLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Sparkles className="h-4 w-4" />
-            )}
-            Suggest
-          </Button>
+          {status === 'authenticated' && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchSuggestedMessages}
+              disabled={isSuggestLoading}
+              className="gap-2"
+            >
+              {isSuggestLoading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Sparkles className="h-4 w-4" />
+              )}
+              Suggest
+            </Button>
+          )}
         </div>
         <div className="flex flex-col gap-2">
           {error ? (

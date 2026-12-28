@@ -46,7 +46,7 @@ function UserDashboard() {
   }, [query]);
 
   const handleDeleteMessage = (messageId: string) => {
-    setMessages((prev) => prev.filter((message) => message._id !== messageId));
+    setMessages((prev) => prev.filter((message) => String(message._id) !== messageId));
     setTotal((t) => Math.max(0, t - 1));
     bumpStats();
   };
@@ -319,7 +319,7 @@ function UserDashboard() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {messages.map((message) => (
               <MessageCard
-                key={message._id as string}
+                key={String(message._id)}
                 message={message}
                 onMessageDelete={handleDeleteMessage}
                 onSenderBlocked={() => {
