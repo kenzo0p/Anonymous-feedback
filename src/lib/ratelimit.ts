@@ -110,6 +110,8 @@ export const ratelimit = {
    * a whole classroom can share one IP address.
    */
   surveySubmit: makeLimiter(60, "1 m", "rl:respond"),
+  /** AI survey summaries (each call costs money), keyed by user id. */
+  summary: makeLimiter(10, "1 h", "rl:summary"),
   /** Live username-availability checks, keyed by IP. */
   usernameCheck: makeLimiter(20, "1 m", "rl:uname"),
   /** Password-reset requests (email sending), keyed by IP + email. */

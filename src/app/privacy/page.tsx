@@ -81,8 +81,12 @@ export default function PrivacyPage() {
           <p>
             We rely on third parties acting as data processors: a MongoDB host
             (database), Resend (transactional email), OpenAI (message
-            suggestions), and optionally Upstash (rate limiting). Each processes
-            only what is needed to provide their function.
+            suggestions and survey summaries), and optionally Upstash (rate limiting). Each processes
+            only what is needed to provide their function. When a survey owner
+            asks for a summary, we send the text answers to OpenAI after
+            removing emails, phone numbers and names we recognise. Some personal
+            details can be missed. OpenAI says it keeps this data for up to 30
+            days by default and does not use it for training.
           </p>
         </Section>
 

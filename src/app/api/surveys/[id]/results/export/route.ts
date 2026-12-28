@@ -1,13 +1,13 @@
 import { csvResponse } from "@/lib/csv";
-import { loadResults } from "@/lib/surveyResults";
+import { loadUnlocked, toResults } from "@/lib/surveyResults";
 import type { SurveyRouteContext } from "@/lib/surveys";
 
 /** The same results as a CSV file, behind the same lock. */
 export async function GET(_request: Request, { params }: SurveyRouteContext) {
-  const { results, error } = await loadResults((await params).id);
-  if (error) return error;
+  const unlocked = await loadUnlocked((await params).id);
+  if (unlocked.error) return unlocked.error;
 
-  const rows = results.questions.flatMap((q) =>
+  const rows = toResults(unlocked).questions.flatMap((q) =>
     q.type === "rating"
       ? q.counts.map((count, i) => [q.text, String(i + 1), String(count)])
       : q.answers.map((answer) => [q.text, answer, "1"])

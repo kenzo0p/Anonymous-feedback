@@ -30,7 +30,8 @@ export async function POST(_request: Request, { params }: SurveyRouteContext) {
       closesAt: { $gt: new Date() },
       [`participants.${MIN_PARTICIPANTS - 1}`]: { $exists: true },
     },
-    { $set: { status: "open", ...(await createSurveyKeys(id)) } },
+    // aiNotice: from this version on, participants see the AI notice first.
+    { $set: { status: "open", aiNotice: true, ...(await createSurveyKeys(id)) } },
     { returnDocument: "after" }
   );
   if (survey) {

@@ -3,14 +3,15 @@ import axios, { AxiosError } from "axios";
 import useSWR from "swr";
 import { Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import AiSummarySection from "@/components/surveys/AiSummarySection";
 import { apiErrorMessage } from "@/lib/apiError";
-import type { SurveyResults as Results } from "@/types/survey";
+import type { AiState, SurveyResults as Results } from "@/types/survey";
 
 /** null means "still locked", which is a normal answer and not an error. */
 const fetchResults = (url: string) =>
   axios
-    .get<{ results: Results }>(url)
-    .then((res) => res.data.results)
+    .get<{ results: Results; ai: AiState }>(url)
+    .then((res) => res.data)
     .catch((error) => {
       if (error instanceof AxiosError && error.response?.status === 403) {
         return null;
@@ -47,7 +48,7 @@ function RatingResult({ counts, average }: { counts: number[]; average: number }
 
 export default function SurveyResults({ surveyId }: { surveyId: string }) {
   const url = `/api/surveys/${surveyId}/results`;
-  const { data: results, error } = useSWR(url, fetchResults, {
+  const { data, error, mutate } = useSWR(url, fetchResults, {
     revalidateOnFocus: false,
     refreshInterval: (latest) => (latest === null ? 30_000 : 0),
   });
@@ -56,7 +57,7 @@ export default function SurveyResults({ surveyId }: { surveyId: string }) {
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Results</h2>
-        {results && (
+        {data && (
           <Button asChild variant="outline" size="sm">
             <a href={`${url}/export`} download>
               <Download /> Download CSV
@@ -69,9 +70,9 @@ export default function SurveyResults({ surveyId }: { surveyId: string }) {
         <p role="alert" className="mt-3 text-sm text-destructive">
           {apiErrorMessage(error)}
         </p>
-      ) : results === undefined ? (
+      ) : data === undefined ? (
         <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin" />
-      ) : results === null ? (
+      ) : data === null ? (
         <div
           role="status"
           className="mt-3 rounded-xl border border-dashed border-border p-6 text-center text-sm"
@@ -85,11 +86,18 @@ export default function SurveyResults({ surveyId }: { surveyId: string }) {
       ) : (
         <>
           <p className="mt-2 text-sm text-muted-foreground">
-            {results.responses} responses. Answers are in random order, mixed
+            {data.results.responses} responses. Answers are in random order, mixed
             separately for each question.
           </p>
-          <ol className="mt-6 space-y-8">
-            {results.questions.map((q, index) => (
+          <div className="mt-6">
+            <AiSummarySection
+              surveyId={surveyId}
+              ai={data.ai}
+              onCreated={() => mutate()}
+            />
+          </div>
+          <ol className="mt-8 space-y-8">
+            {data.results.questions.map((q, index) => (
               <li key={q.id}>
                 <h3 className="break-words font-medium">
                   {index + 1}. {q.text}

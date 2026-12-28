@@ -114,6 +114,14 @@ export default function AnswerForm({
             The owner reads exactly what you write, so your style or details
             could give you away. Leave out names and personal details.
           </li>
+          {survey.questions.some((q) => q.type === "text") && (
+            <li>
+              The owner can have your text answers summarised by an AI. We then
+              send the text to OpenAI, which may keep it for up to 30 days. We
+              first remove emails, phone numbers and names we recognise, but
+              some can be missed.
+            </li>
+          )}
           <li>
             The owner chose who to invite. We can&apos;t check that everyone on
             the list is a real, separate person.

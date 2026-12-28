@@ -1,6 +1,9 @@
 import { randomInt } from "crypto";
 import { fail, isSurveyId, requireOwner, surveyNotFound } from "@/lib/surveys";
-import SurveyModel, { type SurveyQuestion } from "@/model/Survey.model";
+import SurveyModel, {
+  type Survey,
+  type SurveyQuestion,
+} from "@/model/Survey.model";
 import SurveyResponseModel, {
   type SurveyAnswer,
 } from "@/model/SurveyResponse.model";
@@ -38,19 +41,23 @@ function questionResult(
   return { id, type, text, counts, average: total / values.length };
 }
 
-type Loaded =
-  | { results: SurveyResults; error?: undefined }
-  | { results?: undefined; error: Response };
+export interface Unlocked {
+  survey: Survey;
+  responses: { answers: SurveyAnswer[] }[];
+  owner: { userId: string; email: string };
+}
 
 /**
- * The one lock on every result. The results page, the export and anything
- * added later must load answers through here.
+ * The one lock on every result. The results page, the export and the AI
+ * summary must all load answers through here.
  *
  * Unlocked means: the caller owns the survey, it closed at least a minute ago,
  * and it has at least 5 responses. Every locked case gives the same answer, so
  * the reply never says how many people have responded.
  */
-export async function loadResults(id: string): Promise<Loaded> {
+export async function loadUnlocked(
+  id: string
+): Promise<(Unlocked & { error?: undefined }) | { error: Response }> {
   const owner = await requireOwner();
   if (owner.error) return { error: owner.error };
   if (!isSurveyId(id)) return { error: surveyNotFound() };
@@ -68,15 +75,18 @@ export async function loadResults(id: string): Promise<Loaded> {
     .select("answers -_id")
     .lean();
   if (responses.length < MIN_RESPONSES) return locked;
+  return { survey, responses, owner };
+}
+
+/** What the owner may see of an unlocked survey. */
+export function toResults({ survey, responses }: Unlocked): SurveyResults {
 
   // Each question is shuffled on its own, so nobody can see that two answers
   // came from the same person.
   const answers = responses.flatMap((response) => response.answers);
   return {
-    results: {
-      title: survey.title,
-      responses: responses.length,
-      questions: survey.questions.map((q) => questionResult(q, answers)),
-    },
+    title: survey.title,
+    responses: responses.length,
+    questions: survey.questions.map((q) => questionResult(q, answers)),
   };
 }

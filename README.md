@@ -98,6 +98,9 @@ RESEND_API_KEY=your-resend-api-key
 
 # AI suggestions (OpenAI)
 OPENAI_API_KEY=your-openai-api-key
+# Optional: "mock" makes sample survey summaries without calling OpenAI.
+# Local work and tests only.
+# AI_PROVIDER=mock
 
 # Optional: distributed rate limiting (Upstash Redis).
 # If unset, an in-memory limiter is used — fine for local dev / a single

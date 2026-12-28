@@ -1,4 +1,8 @@
-import type { SurveyQuestion, SurveyStatus } from "@/model/Survey.model";
+import type {
+  AiSummary,
+  SurveyQuestion,
+  SurveyStatus,
+} from "@/model/Survey.model";
 
 /** Survey shapes the API sends to the browser. */
 export interface SurveySummary {
@@ -32,4 +36,10 @@ export interface SurveyResults {
   title: string;
   responses: number;
   questions: QuestionResult[];
+}
+
+/** The saved AI summary, or why there cannot be one. */
+export interface AiState {
+  summary: AiSummary | null;
+  blockedReason: string | null;
 }
