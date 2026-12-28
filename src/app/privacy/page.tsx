@@ -52,7 +52,10 @@ export default function PrivacyPage() {
           <p>
             <strong className="text-foreground">Sender signals</strong> — a
             salted, one-way hash of a sender&apos;s IP address so recipients can
-            block abusive senders. We do not store raw IP addresses.
+            block abusive senders. Message records never contain the raw IP
+            address, but this is not full anonymity: someone holding our secret
+            salt could work out which address made a hash. Our rate limiter
+            also holds the raw address for a short time to stop spam.
           </p>
         </Section>
 

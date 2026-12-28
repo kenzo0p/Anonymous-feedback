@@ -5,6 +5,8 @@ import UserModel from "@/model/User.model";
 import bcrypt from "bcryptjs";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
+import { parseBody } from "@/lib/parseBody";
+import { changePasswordRequestSchema } from "@/schemas/changePasswordSchema";
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -19,16 +21,15 @@ export async function POST(request: Request) {
   const { success, reset } = await ratelimit.account.limit(_user._id);
   if (!success) return tooManyRequests(reset);
 
+  const { data, error: invalid } = await parseBody(
+    request,
+    changePasswordRequestSchema
+  );
+  if (invalid) return invalid;
+  const { currentPassword, newPassword } = data;
+
   await dbConnect();
   try {
-    const { currentPassword, newPassword } = await request.json();
-    if (!currentPassword || !newPassword || String(newPassword).length < 6) {
-      return Response.json(
-        { success: false, message: "Invalid password input" },
-        { status: 400 }
-      );
-    }
-
     const user = await UserModel.findById(_user._id);
     if (!user) {
       return Response.json(

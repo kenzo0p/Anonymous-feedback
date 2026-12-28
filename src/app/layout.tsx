@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 const title = "Whistr — Honest feedback, anonymously.";
 const description =
-  "Whistr gives you a link to collect anonymous feedback. Where your identity stays a secret.";
+  "Whistr gives you a link to collect anonymous feedback. Senders need no account and their names are never attached.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(

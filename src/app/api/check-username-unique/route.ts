@@ -21,7 +21,6 @@ export async function GET(request: Request) {
       username: searchParams.get("username"),
     };
     const result = usernameQuerySchema.safeParse(queryParam);
-    console.log(result); // todo:remove
     if (!result.success) {
       const usernameErrors = result.error.format().username?._errors || [];
       return Response.json(

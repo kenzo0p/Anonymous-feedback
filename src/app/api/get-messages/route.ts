@@ -3,7 +3,7 @@ import { authOptions } from "../auth/[...nextauth]/options";
 import MessageModel from "@/model/Message.model";
 import dbConnect from "@/lib/dbConnect";
 import { User } from "next-auth";
-import type { FilterQuery } from "mongoose";
+import type { QueryFilter } from "mongoose";
 import type { Message } from "@/model/Message.model";
 
 const DEFAULT_LIMIT = 20;
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
   const sortDir = searchParams.get("sort") === "oldest" ? 1 : -1;
 
   try {
-    const filter: FilterQuery<Message> = { recipient: _user._id };
+    const filter: QueryFilter<Message> = { recipient: _user._id };
     if (q) {
       filter.content = { $regex: escapeRegex(q), $options: "i" };
     }

@@ -5,12 +5,15 @@
  */
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { assertLocalDb } from "./assert-local-db.mjs";
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
   console.error("MONGODB_URI is required (pass it via --env-file=.env).");
   process.exit(1);
 }
+
+assertLocalDb(uri); // this script deletes every message
 
 await mongoose.connect(uri);
 const db = mongoose.connection.db;

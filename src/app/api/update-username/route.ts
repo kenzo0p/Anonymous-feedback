@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     const updated = await UserModel.findByIdAndUpdate(
       _user._id,
       { username },
-      { new: true }
+      { returnDocument: "after" }
     );
     if (!updated) {
       return Response.json(

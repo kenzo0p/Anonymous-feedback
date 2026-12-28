@@ -5,6 +5,8 @@ import UserModel from "@/model/User.model";
 import MessageModel from "@/model/Message.model";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
+import { parseBody } from "@/lib/parseBody";
+import { blockSenderSchema } from "@/schemas/messageActionSchemas";
 
 export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
@@ -19,10 +21,12 @@ export async function POST(request: Request) {
   const { success, reset } = await ratelimit.account.limit(_user._id);
   if (!success) return tooManyRequests(reset);
 
+  const { data, error: invalid } = await parseBody(request, blockSenderSchema);
+  if (invalid) return invalid;
+  const { messageId } = data;
+
   await dbConnect();
   try {
-    const { messageId } = await request.json();
-
     // Look up the message, scoped to the owner.
     const message = await MessageModel.findOne({
       _id: messageId,

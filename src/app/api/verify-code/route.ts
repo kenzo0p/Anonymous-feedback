@@ -1,14 +1,19 @@
 import UserModel from "@/model/User.model";
 import dbConnect from "@/lib/dbConnect";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
+import { parseBody } from "@/lib/parseBody";
+import { verifyRequestSchema } from "@/schemas/verifySchema";
 
 const MAX_VERIFY_ATTEMPTS = 5;
 
 export async function POST(request: Request) {
+  const { data, error: invalid } = await parseBody(request, verifyRequestSchema);
+  if (invalid) return invalid;
+  const { username, code } = data;
+
   await dbConnect();
   try {
-    const { username, code } = await request.json();
-    const decodedUsername = decodeURIComponent(username ?? "");
+    const decodedUsername = decodeURIComponent(username);
 
     // Throttle submissions by IP + username to slow brute force.
     const { success, reset } = await ratelimit.verify.limit(
