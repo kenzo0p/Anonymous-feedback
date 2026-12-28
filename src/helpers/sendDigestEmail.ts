@@ -1,4 +1,4 @@
-import { resend } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import DigestEmail from "../../emails/DigestEmail";
 import { ApiResponse } from "@/types/ApiResponse";
 
@@ -9,8 +9,7 @@ export async function sendDigestEmail(
 ): Promise<ApiResponse> {
     const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
     try {
-        await resend.emails.send({
-            from: "onboarding@resend.dev",
+        await sendEmail({
             to: email,
             subject: `You have ${count} new anonymous message${count === 1 ? "" : "s"} on Whistr`,
             react: DigestEmail({

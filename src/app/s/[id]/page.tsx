@@ -3,8 +3,8 @@ import { useParams } from "next/navigation";
 import axios, { AxiosError } from "axios";
 import { signOut, useSession } from "next-auth/react";
 import useSWR from "swr";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
 import AnswerForm from "@/components/surveys/AnswerForm";
 import { apiErrorMessage } from "@/lib/apiError";
 import type { ParticipantSurvey } from "@/types/survey";
@@ -15,7 +15,7 @@ const fetchSurvey = (url: string) =>
 export default function TakeSurveyPage() {
   const { id } = useParams<{ id: string }>();
   const userId = useSession().data?.user?._id;
-  const { data: survey, error } = useSWR(
+  const { data: survey, error, mutate } = useSWR(
     `/api/surveys/${id}/participate`,
     fetchSurvey,
     // No background refetch: a signed-in request right before the answers are
@@ -28,7 +28,11 @@ export default function TakeSurveyPage() {
   );
 
   if (error) {
-    const status = error instanceof AxiosError ? error.response?.status : 0;
+    const status = (error instanceof AxiosError && error.response?.status) || 0;
+    // No connection, or a problem on our side: another account will not help.
+    if (status === 0 || status >= 500) {
+      return <LoadError error={error} onRetry={() => mutate()} />;
+    }
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <h1 className="text-2xl font-bold tracking-tight">
@@ -53,7 +57,7 @@ export default function TakeSurveyPage() {
     );
   }
   if (!survey || !userId) {
-    return <Loader2 className="mx-auto my-24 h-5 w-5 animate-spin" />;
+    return <Loading />;
   }
 
   return (

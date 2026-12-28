@@ -1,10 +1,10 @@
 "use client";
 import axios, { AxiosError } from "axios";
 import useSWR from "swr";
-import { Download, Loader2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AiSummarySection from "@/components/surveys/AiSummarySection";
-import { apiErrorMessage } from "@/lib/apiError";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
 import type { AiState, SurveyResults as Results } from "@/types/survey";
 
 /** null means "still locked", which is a normal answer and not an error. */
@@ -36,7 +36,7 @@ function RatingResult({ counts, average }: { counts: number[]; average: number }
                 style={{ width: `${(count / total) * 100}%` }}
               />
             </span>
-            <span className="shrink-0 text-right text-muted-foreground">
+            <span className="w-20 shrink-0 text-right text-muted-foreground">
               {count} {count === 1 ? "person" : "people"}
             </span>
           </li>
@@ -67,11 +67,9 @@ export default function SurveyResults({ surveyId }: { surveyId: string }) {
       </div>
 
       {error ? (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {apiErrorMessage(error)}
-        </p>
+        <LoadError error={error} onRetry={() => mutate()} />
       ) : data === undefined ? (
-        <Loader2 className="mx-auto my-8 h-5 w-5 animate-spin" />
+        <Loading />
       ) : data === null ? (
         <div
           role="status"

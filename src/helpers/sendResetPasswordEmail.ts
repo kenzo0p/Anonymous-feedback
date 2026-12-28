@@ -1,4 +1,4 @@
-import { resend } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import PasswordResetEmail from "../../emails/PasswordResetEmail";
 import { ApiResponse } from "@/types/ApiResponse";
 
@@ -8,8 +8,7 @@ export async function sendResetPasswordEmail(
     resetCode: string
 ): Promise<ApiResponse> {
     try {
-        await resend.emails.send({
-            from: "onboarding@resend.dev",
+        await sendEmail({
             to: email,
             subject: "Whistr | Password reset code",
             react: PasswordResetEmail({ username, otp: resetCode }),

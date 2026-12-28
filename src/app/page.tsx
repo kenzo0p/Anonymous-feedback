@@ -85,6 +85,27 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Private surveys */}
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <span className="eyebrow">For classes and teams</span>
+          <h2 className="mt-4 max-w-2xl text-balance text-3xl font-bold tracking-tight">
+            Private surveys, one answer per person
+          </h2>
+          <p className="mt-4 max-w-2xl text-muted-foreground">
+            Invite people by email. Each person can answer once, and their
+            answers are saved without a name, email, IP address or time. Results
+            open only after the survey closes and at least 5 people have
+            answered.
+          </p>
+          <Button asChild variant="outline" className="mt-6">
+            <Link href="/sign-in?callbackUrl=/surveys/new">
+              Create a survey <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      </section>
+
       {/* Testimonials */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">

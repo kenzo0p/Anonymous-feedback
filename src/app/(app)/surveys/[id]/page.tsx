@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import useSWR from "swr";
-import { Copy, Loader2 } from "lucide-react";
+import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -16,6 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
 import SurveyEditor from "@/components/surveys/SurveyEditor";
 import SurveyResults from "@/components/surveys/SurveyResults";
 import SurveyStateBadge from "@/components/surveys/SurveyStateBadge";
@@ -113,14 +114,10 @@ export default function ManageSurveyPage() {
     });
 
   if (error) {
-    return (
-      <p role="alert" className="mx-auto px-4 py-24 text-muted-foreground">
-        {apiErrorMessage(error)}
-      </p>
-    );
+    return <LoadError error={error} onRetry={() => mutate()} />;
   }
   if (!survey) {
-    return <Loader2 className="mx-auto my-24 h-5 w-5 animate-spin" />;
+    return <Loading />;
   }
 
   return (

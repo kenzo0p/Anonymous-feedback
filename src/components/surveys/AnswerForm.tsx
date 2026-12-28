@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { Loading } from "@/components/surveys/LoadState";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -77,7 +78,7 @@ export default function AnswerForm({
     }
   };
 
-  if (!loaded) return <Loader2 className="mx-auto my-16 h-5 w-5 animate-spin" />;
+  if (!loaded) return <Loading />;
   if (progress?.step === "sent") {
     return <Notice>Your response was sent. Thank you!</Notice>;
   }
