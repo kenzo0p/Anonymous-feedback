@@ -1,4 +1,4 @@
-import { resend } from "@/lib/resend";
+import { sendEmail } from "@/lib/resend";
 import VerificationEmail from "../../emails/VerificationEmail";
 
 
@@ -10,8 +10,7 @@ export async function sendVerificationEmail(
     verifyCode:string
 ) : Promise<ApiResponse> {
     try {
-        await resend.emails.send({
-            from:"onboarding@resend.dev",
+        await sendEmail({
             to:email,
             subject:"Whistr | Verification code",
             react:VerificationEmail({username,otp:verifyCode}),

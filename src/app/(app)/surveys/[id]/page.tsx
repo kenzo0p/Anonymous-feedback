@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import useSWR from "swr";
-import { Copy, Loader2 } from "lucide-react";
+import { Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -16,7 +16,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
 import SurveyEditor from "@/components/surveys/SurveyEditor";
+import SurveyResults from "@/components/surveys/SurveyResults";
 import SurveyStateBadge from "@/components/surveys/SurveyStateBadge";
 import { useToast } from "@/hooks/use-toast";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -112,14 +114,10 @@ export default function ManageSurveyPage() {
     });
 
   if (error) {
-    return (
-      <p role="alert" className="mx-auto px-4 py-24 text-muted-foreground">
-        {apiErrorMessage(error)}
-      </p>
-    );
+    return <LoadError error={error} onRetry={() => mutate()} />;
   }
   if (!survey) {
-    return <Loader2 className="mx-auto my-24 h-5 w-5 animate-spin" />;
+    return <Loading />;
   }
 
   return (
@@ -186,6 +184,7 @@ export default function ManageSurveyPage() {
               />
             </div>
           )}
+          <SurveyResults key={survey.state} surveyId={survey.id} />
           <section>
             <h2 className="font-semibold">Questions</h2>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">

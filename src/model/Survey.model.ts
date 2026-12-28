@@ -10,6 +10,18 @@ export interface SurveyQuestion {
 
 export interface SurveyParticipant {
   email: string; // always lowercase
+  /**
+   * Hash of the blinded token we signed for this person. It shows that they
+   * got a token, but cannot be matched to a response.
+   */
+  issuedFor?: string;
+}
+
+/** The saved AI summary. `people` is counted by our code, not by the AI. */
+export interface AiSummary {
+  themes: { title: string; action: string; people: number }[];
+  shortened: boolean; // very long answers were cut before sending
+  isSample: boolean; // made by the mock provider
 }
 
 export interface Survey extends Document {
@@ -19,6 +31,12 @@ export interface Survey extends Document {
   closesAt: Date;
   status: SurveyStatus;
   participants: SurveyParticipant[];
+  publicKey?: string; // both keys are created when the survey opens
+  encryptedPrivateKey?: string;
+  /** Participants were told that their text goes to an AI provider. */
+  aiNotice?: boolean;
+  summary?: AiSummary;
+  summaryStartedAt?: Date; // set only while a summary is being created
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,8 +63,34 @@ const surveySchema: Schema<Survey> = new Schema(
       required: true,
     },
     participants: [
-      { _id: false, email: { type: String, required: true } },
+      {
+        _id: false,
+        email: { type: String, required: true },
+        issuedFor: { type: String },
+      },
     ],
+    publicKey: { type: String },
+    // Left out of every query unless asked for by name.
+    encryptedPrivateKey: { type: String, select: false },
+    aiNotice: { type: Boolean },
+    summary: {
+      type: new Schema<AiSummary>(
+        {
+          themes: [
+            {
+              _id: false,
+              title: { type: String, required: true },
+              action: { type: String, required: true },
+              people: { type: Number, required: true },
+            },
+          ],
+          shortened: { type: Boolean, required: true },
+          isSample: { type: Boolean, required: true },
+        },
+        { _id: false }
+      ),
+    },
+    summaryStartedAt: { type: Date },
   },
   { timestamps: true }
 );

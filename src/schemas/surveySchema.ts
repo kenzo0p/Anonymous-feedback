@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 export const MIN_PARTICIPANTS = 5
+export const MIN_RESPONSES = 5 // results stay locked below this
 export const MAX_PARTICIPANTS = 200
 export const MAX_QUESTIONS = 5
 

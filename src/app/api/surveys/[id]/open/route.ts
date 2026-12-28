@@ -7,9 +7,13 @@ import {
   surveyNotFound,
   type SurveyRouteContext,
 } from "@/lib/surveys";
+import { createSurveyKeys } from "@/lib/surveyKeys";
 import { MIN_PARTICIPANTS } from "@/schemas/surveySchema";
 
-/** Open a draft. This locks its questions, closing time and email list. */
+/**
+ * Open a draft. This locks its questions, closing time and email list, and
+ * gives the survey its own signing keys.
+ */
 export async function POST(_request: Request, { params }: SurveyRouteContext) {
   const owner = await requireOwner({ write: true });
   if (owner.error) return owner.error;
@@ -26,7 +30,8 @@ export async function POST(_request: Request, { params }: SurveyRouteContext) {
       closesAt: { $gt: new Date() },
       [`participants.${MIN_PARTICIPANTS - 1}`]: { $exists: true },
     },
-    { $set: { status: "open" } },
+    // aiNotice: from this version on, participants see the AI notice first.
+    { $set: { status: "open", aiNotice: true, ...(await createSurveyKeys(id)) } },
     { returnDocument: "after" }
   );
   if (survey) {

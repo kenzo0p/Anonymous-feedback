@@ -2,12 +2,9 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
 import MessageModel from "@/model/Message.model";
 import dbConnect from "@/lib/dbConnect";
+import { csvResponse } from "@/lib/csv";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
-
-function csvEscape(value: string): string {
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
 
 export async function GET(request: Request) {
   const session = await getServerSession(authOptions);
@@ -46,7 +43,6 @@ export async function GET(request: Request) {
     });
   }
 
-  // CSV — prepend a BOM so spreadsheets read UTF-8 correctly.
   const rows = [
     ["Received", "Message"],
     ...messages.map((m) => [
@@ -54,14 +50,5 @@ export async function GET(request: Request) {
       String(m.content ?? ""),
     ]),
   ];
-  const csv =
-    "﻿" + rows.map((r) => r.map(csvEscape).join(",")).join("\r\n");
-
-  return new Response(csv, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="whistr-messages.csv"',
-    },
-  });
+  return csvResponse(rows, "whistr-messages.csv");
 }

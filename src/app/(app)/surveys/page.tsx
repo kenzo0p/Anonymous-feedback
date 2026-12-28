@@ -2,17 +2,17 @@
 import Link from "next/link";
 import axios from "axios";
 import useSWR from "swr";
-import { Loader2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
 import SurveyStateBadge from "@/components/surveys/SurveyStateBadge";
-import { apiErrorMessage } from "@/lib/apiError";
 import type { SurveySummary } from "@/types/survey";
 
 const fetchSurveys = (url: string) =>
   axios.get<{ surveys: SurveySummary[] }>(url).then((res) => res.data.surveys);
 
 export default function SurveysPage() {
-  const { data: surveys, error } = useSWR("/api/surveys", fetchSurveys);
+  const { data: surveys, error, mutate } = useSWR("/api/surveys", fetchSurveys);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
@@ -29,14 +29,12 @@ export default function SurveysPage() {
       </div>
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {apiErrorMessage(error)}
-        </p>
+        <LoadError error={error} onRetry={() => mutate()} />
       ) : !surveys ? (
-        <Loader2 className="mx-auto my-16 h-5 w-5 animate-spin text-muted-foreground" />
+        <Loading />
       ) : surveys.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border py-16 text-center text-sm text-muted-foreground">
-          No surveys yet.
+          No surveys yet. Create one to ask a group for private feedback.
         </div>
       ) : (
         <ul className="space-y-3">

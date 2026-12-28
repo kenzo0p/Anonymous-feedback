@@ -38,6 +38,11 @@ export function surveyState(
     : survey.status;
 }
 
+/** Finds a survey only while it accepts answers. */
+export function openSurveyFilter(id: string) {
+  return { _id: id, status: "open" as const, closesAt: { $gt: new Date() } };
+}
+
 /** Turn validated input into database fields. */
 export function draftFields(draft: SurveyDraft) {
   return {

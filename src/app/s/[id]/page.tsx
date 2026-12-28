@@ -1,10 +1,11 @@
 "use client";
 import { useParams } from "next/navigation";
 import axios, { AxiosError } from "axios";
-import { signOut } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import useSWR from "swr";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LoadError, Loading } from "@/components/surveys/LoadState";
+import AnswerForm from "@/components/surveys/AnswerForm";
 import { apiErrorMessage } from "@/lib/apiError";
 import type { ParticipantSurvey } from "@/types/survey";
 
@@ -13,14 +14,25 @@ const fetchSurvey = (url: string) =>
 
 export default function TakeSurveyPage() {
   const { id } = useParams<{ id: string }>();
-  const { data: survey, error } = useSWR(
+  const userId = useSession().data?.user?._id;
+  const { data: survey, error, mutate } = useSWR(
     `/api/surveys/${id}/participate`,
     fetchSurvey,
-    { shouldRetryOnError: false }
+    // No background refetch: a signed-in request right before the answers are
+    // sent would make the two easier to match.
+    {
+      shouldRetryOnError: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    }
   );
 
   if (error) {
-    const status = error instanceof AxiosError ? error.response?.status : 0;
+    const status = (error instanceof AxiosError && error.response?.status) || 0;
+    // No connection, or a problem on our side: another account will not help.
+    if (status === 0 || status >= 500) {
+      return <LoadError error={error} onRetry={() => mutate()} />;
+    }
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <h1 className="text-2xl font-bold tracking-tight">
@@ -44,8 +56,8 @@ export default function TakeSurveyPage() {
       </div>
     );
   }
-  if (!survey) {
-    return <Loader2 className="mx-auto my-24 h-5 w-5 animate-spin" />;
+  if (!survey || !userId) {
+    return <Loading />;
   }
 
   return (
@@ -62,18 +74,7 @@ export default function TakeSurveyPage() {
           This survey is closed.
         </p>
       ) : (
-        <>
-          <ol className="mt-8 list-decimal space-y-3 pl-5">
-            {survey.questions.map((q) => (
-              <li key={q.id} className="break-words">
-                {q.text}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-8 rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            Answering is not available yet.
-          </p>
-        </>
+        <AnswerForm survey={survey} userId={userId} />
       )}
     </div>
   );

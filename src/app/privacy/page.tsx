@@ -52,6 +52,12 @@ export default function PrivacyPage() {
           <p>
             <strong className="text-foreground">Surveys</strong> — the title,
             questions and list of invited email addresses a survey owner enters.
+            We record which invited people started a survey, but answers are
+            saved without a name, email, IP address or time. Because we
+            can&apos;t tell whose answers are whose, we can&apos;t find or delete one
+            person&apos;s response. The owner sees results only after the survey has
+            closed with at least 5 responses. They are deleted when the survey owner deletes
+            their account.
           </p>
           <p>
             <strong className="text-foreground">Sender signals</strong> — a
@@ -75,8 +81,12 @@ export default function PrivacyPage() {
           <p>
             We rely on third parties acting as data processors: a MongoDB host
             (database), Resend (transactional email), OpenAI (message
-            suggestions), and optionally Upstash (rate limiting). Each processes
-            only what is needed to provide their function.
+            suggestions and survey summaries), and optionally Upstash (rate limiting). Each processes
+            only what is needed to provide their function. When a survey owner
+            asks for a summary, we send the text answers to OpenAI after
+            removing emails, phone numbers and names we recognise. Some personal
+            details can be missed. OpenAI says it keeps this data for up to 30
+            days by default and does not use it for training.
           </p>
         </Section>
 

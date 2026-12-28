@@ -17,7 +17,8 @@ export async function POST(_request: Request, { params }: SurveyRouteContext) {
 
   const survey = await SurveyModel.findOneAndUpdate(
     { _id: id, owner: owner.userId, status: "open" },
-    { $set: { status: "closed" } },
+    // $min keeps the earlier time, so closing late cannot move it forward.
+    { $set: { status: "closed" }, $min: { closesAt: new Date() } },
     { returnDocument: "after" }
   );
   if (!survey) {
