@@ -7,6 +7,8 @@
 
   Share a link, collect anonymous messages from anyone — no names attached, just real thoughts delivered to you.
 
+  **[▶ Watch the walkthrough (3:30)](https://drive.google.com/file/d/1hwL6jbzgx7dZhxZ4Yi9L9t390NmdmMVh/view?usp=sharing)**
+
   <sub>Built with Next.js · TypeScript · Tailwind · MongoDB · NextAuth</sub>
 </div>
 
