@@ -1,5 +1,5 @@
 import dbConnect from "@/lib/dbConnect";
-import UserModel from "@/model/User.model";
+import { findUserByEmail } from "@/lib/userEmail";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { resetPasswordSchema } from "@/schemas/resetPasswordSchema";
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     );
     if (!success) return tooManyRequests(reset);
 
-    const user = await UserModel.findOne({ email: normalizedEmail });
+    const user = await findUserByEmail(normalizedEmail);
 
     // Generic failure for missing user / no pending reset — avoids enumeration.
     if (!user || !user.resetPasswordCode || !user.resetPasswordCodeExpiry) {

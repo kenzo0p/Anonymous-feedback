@@ -7,6 +7,7 @@ import dbConnect from '@/lib/dbConnect';
 import UserModel from '@/model/User.model';
 import { ratelimit } from '@/lib/ratelimit';
 import { generateUniqueUsername } from '@/lib/generateUsername';
+import { findUserByEmail, getProviderVerifiedEmail } from '@/lib/userEmail';
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -32,12 +33,9 @@ const providers: NextAuthOptions['providers'] = [
       }
       await dbConnect();
       try {
-        const user = await UserModel.findOne({
-          $or: [
-            { email: credentials.identifier },
-            { username: credentials.identifier },
-          ],
-        });
+        const user = credentials.identifier.includes('@')
+          ? await findUserByEmail(credentials.identifier)
+          : await UserModel.findOne({ username: credentials.identifier });
         if (!user) {
           throw new Error('No user found with this email');
         }
@@ -97,12 +95,12 @@ export const authOptions: NextAuthOptions = {
   providers,
   callbacks: {
     // On OAuth sign-in, upsert a Whistr user keyed by verified email.
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (!account || account.provider === 'credentials') return true;
-      const email = user.email;
+      const email = await getProviderVerifiedEmail(account, profile, user.email);
       if (!email) return false;
       await dbConnect();
-      const existing = await UserModel.findOne({ email });
+      const existing = await findUserByEmail(email);
       if (!existing) {
         const username = await generateUniqueUsername(
           email.split('@')[0] || user.name || 'user'
@@ -113,6 +111,17 @@ export const authOptions: NextAuthOptions = {
           isVerified: true,
           isAcceptingMessages: true,
         });
+      } else if (!existing.isVerified) {
+        // Someone signed up with this email but never proved it was theirs.
+        // The provider just proved it belongs to this person, so remove the
+        // password the other sign-up may have planted.
+        await UserModel.updateOne(
+          { _id: existing._id, isVerified: false },
+          {
+            $set: { isVerified: true, verifyAttempts: 0 },
+            $unset: { password: 1, verifyCode: 1, verifyCodeExpiry: 1 },
+          }
+        );
       }
       return true;
     },
@@ -121,13 +130,15 @@ export const authOptions: NextAuthOptions = {
         if (account && account.provider !== 'credentials') {
           // OAuth: hydrate from the DB record created in signIn().
           await dbConnect();
-          const dbUser = await UserModel.findOne({ email: user.email });
+          const dbUser = await findUserByEmail(user.email ?? '');
           if (dbUser) {
             token._id = dbUser._id?.toString();
             token.username = dbUser.username;
             token.isVerified = dbUser.isVerified;
             token.isAcceptingMessages = dbUser.isAcceptingMessages;
             token.email = dbUser.email;
+            token.verifiedVia =
+              account.provider === 'google' ? 'google' : 'github';
           }
         } else {
           // Credentials: `user` is already our shaped object.
@@ -136,6 +147,8 @@ export const authOptions: NextAuthOptions = {
           token.isAcceptingMessages = user.isAcceptingMessages;
           token.username = user.username;
           token.email = user.email;
+          // authorize() already refused accounts with an unverified email.
+          token.verifiedVia = 'email';
         }
       }
       // Allow the client to refresh mutable fields (e.g. after a username
@@ -154,6 +167,7 @@ export const authOptions: NextAuthOptions = {
         session.user.isAcceptingMessages = token.isAcceptingMessages;
         session.user.username = token.username;
         session.user.email = token.email;
+        session.user.verifiedVia = token.verifiedVia;
       }
       return session;
     },

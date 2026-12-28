@@ -4,6 +4,7 @@ import UserModel from "@/model/User.model";
 import bcrypt from "bcryptjs";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
 import { parseBody } from "@/lib/parseBody";
+import { findUserByEmail } from "@/lib/userEmail";
 import { generateCode } from "@/lib/generateCode";
 import { signUpSchema } from "@/schemas/signUpSchema";
 
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-    const existingUserByEmail = await UserModel.findOne({ email });
+    const existingUserByEmail = await findUserByEmail(email);
     const verifyCode = generateCode();
     if (existingUserByEmail) {
       if (existingUserByEmail.isVerified) {

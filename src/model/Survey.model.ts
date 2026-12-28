@@ -1,0 +1,60 @@
+import mongoose, { Schema, Document } from "mongoose";
+
+export type SurveyStatus = "draft" | "open" | "closed";
+
+export interface SurveyQuestion {
+  id: string;
+  type: "rating" | "text";
+  text: string;
+}
+
+export interface SurveyParticipant {
+  email: string; // always lowercase
+}
+
+export interface Survey extends Document {
+  owner: mongoose.Types.ObjectId;
+  title: string;
+  questions: SurveyQuestion[];
+  closesAt: Date;
+  status: SurveyStatus;
+  participants: SurveyParticipant[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// The email list lives inside the survey so that one atomic update can check
+// "still a draft" or "still open" and change the list at the same time.
+const surveySchema: Schema<Survey> = new Schema(
+  {
+    owner: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    title: { type: String, required: true },
+    questions: [
+      {
+        _id: false,
+        id: { type: String, required: true },
+        type: { type: String, enum: ["rating", "text"], required: true },
+        text: { type: String, required: true },
+      },
+    ],
+    closesAt: { type: Date, required: true },
+    status: {
+      type: String,
+      enum: ["draft", "open", "closed"],
+      default: "draft",
+      required: true,
+    },
+    participants: [
+      { _id: false, email: { type: String, required: true } },
+    ],
+  },
+  { timestamps: true }
+);
+
+surveySchema.index({ owner: 1, createdAt: -1 });
+
+const SurveyModel =
+  (mongoose.models.Survey as mongoose.Model<Survey>) ||
+  mongoose.model<Survey>("Survey", surveySchema);
+
+export default SurveyModel;

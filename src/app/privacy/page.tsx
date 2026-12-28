@@ -50,6 +50,10 @@ export default function PrivacyPage() {
             them.
           </p>
           <p>
+            <strong className="text-foreground">Surveys</strong> — the title,
+            questions and list of invited email addresses a survey owner enters.
+          </p>
+          <p>
             <strong className="text-foreground">Sender signals</strong> — a
             salted, one-way hash of a sender&apos;s IP address so recipients can
             block abusive senders. Message records never contain the raw IP

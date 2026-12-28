@@ -1,5 +1,5 @@
 import dbConnect from "@/lib/dbConnect";
-import UserModel from "@/model/User.model";
+import { findUserByEmail } from "@/lib/userEmail";
 import { sendResetPasswordEmail } from "@/helpers/sendResetPasswordEmail";
 import { ratelimit, getClientIp, tooManyRequests } from "@/lib/ratelimit";
 import { generateCode } from "@/lib/generateCode";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   await dbConnect();
   try {
-    const user = await UserModel.findOne({ email: normalizedEmail });
+    const user = await findUserByEmail(normalizedEmail);
     // Only send to verified accounts; always return the generic response.
     if (user && user.isVerified) {
       const resetCode = generateCode();

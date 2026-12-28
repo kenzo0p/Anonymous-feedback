@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { safeCallback } from "@/lib/safeCallback";
 
 export async function middleware(request: NextRequest) {
   const token = await getToken({ req: request });
@@ -15,16 +16,21 @@ export async function middleware(request: NextRequest) {
 
   const isProtectedPage =
     url.pathname.startsWith("/dashboard") ||
-    url.pathname.startsWith("/settings");
+    url.pathname.startsWith("/settings") ||
+    url.pathname.startsWith("/surveys") ||
+    url.pathname.startsWith("/s/");
 
   // Signed-in users have no reason to see the auth pages or landing page.
   if (token && isAuthPage) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
+    const next = safeCallback(url.searchParams.get("callbackUrl"));
+    return NextResponse.redirect(new URL(next, request.url));
   }
 
-  // The dashboard and settings are only for signed-in users.
+  // These pages need a signed-in user. Remember where they were going.
   if (!token && isProtectedPage) {
-    return NextResponse.redirect(new URL("/sign-in", request.url));
+    const signIn = new URL("/sign-in", request.url);
+    signIn.searchParams.set("callbackUrl", url.pathname);
+    return NextResponse.redirect(signIn);
   }
 
   return NextResponse.next();
@@ -41,5 +47,7 @@ export const config = {
     "/reset-password",
     "/dashboard/:path*",
     "/settings/:path*",
+    "/surveys/:path*",
+    "/s/:path*",
   ],
 };
