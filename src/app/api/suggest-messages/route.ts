@@ -23,9 +23,11 @@ export async function POST() {
   try {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-6-luna",
+      reasoning_effort: "low",
       messages: [{ role: "user", content: PROMPT }],
-      max_tokens: 400,
+      // This model also spends tokens on thinking, so allow more than the answer.
+      max_completion_tokens: 2_000,
       stream: true,
     });
 

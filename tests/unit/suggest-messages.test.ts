@@ -45,6 +45,10 @@ describe("suggest-messages", () => {
     const res = await POST();
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("One?||Two?");
+    // gpt-4o-mini shuts down on 2027-01-14; newer models refuse max_tokens.
+    const request = create.mock.calls[0][0];
+    expect(request.model).toBe("gpt-6-luna");
+    expect(request).not.toHaveProperty("max_tokens");
   });
 
   it("limits each user separately and stops calling OpenAI", async () => {
