@@ -145,6 +145,8 @@ describe.skipIf(!uri)("API routes (integration)", () => {
     const arg = {
       user: { id: "g1", email, name: "OAuth Person" },
       account: { provider: "google", type: "oauth", providerAccountId: "g1" },
+      // Google always sends this flag; sign-in now requires it.
+      profile: { email, email_verified: true },
     } as unknown as SignInArg;
 
     const ok = await authOptions.callbacks!.signIn!(arg);

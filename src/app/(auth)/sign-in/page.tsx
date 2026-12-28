@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import {
@@ -20,9 +20,12 @@ import { Loader2 } from "lucide-react";
 import { singInSchema } from "@/schemas/signInSchema";
 import { signIn } from "next-auth/react";
 import OAuthButtons from "@/components/OAuthButtons";
+import { safeCallback } from "@/lib/safeCallback";
 
 function SignInPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [callbackUrl, setCallbackUrl] = useState("/dashboard");
+  const [denied, setDenied] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -33,6 +36,12 @@ function SignInPage() {
       password: "",
     },
   });
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    setCallbackUrl(safeCallback(query.get("callbackUrl")));
+    setDenied(query.get("error") === "AccessDenied");
+  }, []);
 
   const onSubmit = async (data: z.infer<typeof singInSchema>) => {
     setIsSubmitting(true);
@@ -52,7 +61,7 @@ function SignInPage() {
         title: "Signed in",
         description: "Welcome back.",
       });
-      router.replace("/dashboard");
+      router.replace(callbackUrl);
     }
     setIsSubmitting(false);
   };
@@ -70,6 +79,12 @@ function SignInPage() {
             Access your dashboard and read your messages.
           </p>
         </div>
+        {denied && (
+          <p role="alert" className="mb-5 text-sm text-destructive">
+            Sign-in was refused because that account&apos;s email isn&apos;t
+            verified. Verify it with the provider, then try again.
+          </p>
+        )}
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FormField
@@ -122,7 +137,7 @@ function SignInPage() {
             </Button>
           </form>
         </Form>
-        <OAuthButtons />
+        <OAuthButtons callbackUrl={callbackUrl} />
         <p className="mt-4 text-center text-sm">
           <Link
             href="/forgot-password"

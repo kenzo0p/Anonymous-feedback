@@ -29,7 +29,11 @@ function GoogleIcon() {
   );
 }
 
-export default function OAuthButtons() {
+export default function OAuthButtons({
+  callbackUrl = "/dashboard",
+}: {
+  callbackUrl?: string;
+}) {
   const [ids, setIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export default function OAuthButtons() {
           type="button"
           variant="outline"
           className="h-10 w-full gap-2"
-          onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
+          onClick={() => signIn("google", { callbackUrl })}
         >
           <GoogleIcon /> Continue with Google
         </Button>
@@ -63,7 +67,7 @@ export default function OAuthButtons() {
           type="button"
           variant="outline"
           className="h-10 w-full gap-2"
-          onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
+          onClick={() => signIn("github", { callbackUrl })}
         >
           <Github className="h-4 w-4" /> Continue with GitHub
         </Button>

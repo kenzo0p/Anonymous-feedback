@@ -100,6 +100,8 @@ export const ratelimit = {
   verify: makeLimiter(10, "10 m", "rl:verify"),
   /** AI message suggestions (each call costs money), keyed by user id. */
   suggest: makeLimiter(5, "1 m", "rl:suggest"),
+  /** Survey changes (create, edit, open, close), keyed by user id. */
+  surveyWrite: makeLimiter(30, "1 m", "rl:survey"),
   /** Live username-availability checks, keyed by IP. */
   usernameCheck: makeLimiter(20, "1 m", "rl:uname"),
   /** Password-reset requests (email sending), keyed by IP + email. */

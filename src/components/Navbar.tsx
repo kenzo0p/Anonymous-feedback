@@ -24,6 +24,12 @@ function Navbar() {
           {session ? (
             <>
               <Link
+                href="/surveys"
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Surveys
+              </Link>
+              <Link
                 href="/settings"
                 className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline"
               >

@@ -3,6 +3,7 @@ import { authOptions } from "../auth/[...nextauth]/options";
 import dbConnect from "@/lib/dbConnect";
 import UserModel from "@/model/User.model";
 import MessageModel from "@/model/Message.model";
+import SurveyModel from "@/model/Survey.model";
 import bcrypt from "bcryptjs";
 import { User } from "next-auth";
 import { ratelimit, tooManyRequests } from "@/lib/ratelimit";
@@ -48,6 +49,7 @@ export async function DELETE(request: Request) {
     }
 
     await MessageModel.deleteMany({ recipient: user._id });
+    await SurveyModel.deleteMany({ owner: user._id });
     await UserModel.deleteOne({ _id: user._id });
 
     return Response.json(
