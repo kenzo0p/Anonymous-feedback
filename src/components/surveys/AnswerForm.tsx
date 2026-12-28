@@ -92,20 +92,40 @@ export default function AnswerForm({
     return (
       <div className="mt-8 space-y-4 rounded-xl border border-border p-6 text-sm">
         <h2 className="font-semibold">Before you start</h2>
+        <h3 className="font-medium">What is private</h3>
         <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
           <li>
-            We record that you started, but your answers are saved without your
-            name, email, IP address or the time.
+            Your answers are saved without your name, email, IP address or the
+            time. We only record that you started.
           </li>
           <li>
-            You can answer once, and only in this browser. If you clear its data
-            before sending, you can&apos;t start again.
+            The survey owner sees nothing until the survey has closed and at
+            least 5 people have answered. Until then, they can&apos;t see how
+            many people answered.
           </li>
           <li>
-            People may still recognise you from what you write, especially in a
-            small group. Leave out names and personal details.
+            Answers are shown in random order, mixed separately for each
+            question.
           </li>
         </ul>
+        <h3 className="font-medium">What is not private</h3>
+        <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+          <li>
+            The owner reads exactly what you write, so your style or details
+            could give you away. Leave out names and personal details.
+          </li>
+          <li>
+            The owner chose who to invite. We can&apos;t check that everyone on
+            the list is a real, separate person.
+          </li>
+          <li>
+            If everyone gives the same rating, the owner knows what you chose.
+          </li>
+        </ul>
+        <p className="text-muted-foreground">
+          You can answer once, and only in this browser. If you clear its data
+          before sending, you can&apos;t start again.
+        </p>
         {alert}
         <Button onClick={start} disabled={busy !== null}>
           {busy && <Loader2 className="animate-spin" />}

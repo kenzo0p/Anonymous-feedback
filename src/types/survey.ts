@@ -21,3 +21,15 @@ export interface OwnerSurvey {
 export interface ParticipantSurvey extends SurveySummary {
   questions: SurveyQuestion[];
 }
+
+export type QuestionResult = Pick<SurveyQuestion, "id" | "text"> &
+  (
+    | { type: "rating"; counts: number[]; average: number } // counts for 1 to 5
+    | { type: "text"; answers: string[] }
+  );
+
+export interface SurveyResults {
+  title: string;
+  responses: number;
+  questions: QuestionResult[];
+}

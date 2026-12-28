@@ -55,7 +55,8 @@ export default function PrivacyPage() {
             We record which invited people started a survey, but answers are
             saved without a name, email, IP address or time. Because we
             can&apos;t tell whose answers are whose, we can&apos;t find or delete one
-            person&apos;s response. They are deleted when the survey owner deletes
+            person&apos;s response. The owner sees results only after the survey has
+            closed with at least 5 responses. They are deleted when the survey owner deletes
             their account.
           </p>
           <p>

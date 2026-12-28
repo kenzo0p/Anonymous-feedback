@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import SurveyEditor from "@/components/surveys/SurveyEditor";
+import SurveyResults from "@/components/surveys/SurveyResults";
 import SurveyStateBadge from "@/components/surveys/SurveyStateBadge";
 import { useToast } from "@/hooks/use-toast";
 import { apiErrorMessage } from "@/lib/apiError";
@@ -186,6 +187,7 @@ export default function ManageSurveyPage() {
               />
             </div>
           )}
+          <SurveyResults key={survey.state} surveyId={survey.id} />
           <section>
             <h2 className="font-semibold">Questions</h2>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
